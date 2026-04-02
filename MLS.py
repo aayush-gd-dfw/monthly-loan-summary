@@ -239,57 +239,58 @@ def process_file(input_bytes):
 
     net_df = pd.DataFrame(net_data)
 
-    # =========================================================
-    # EMPLOYEE SUMMARY TAB
-    # =========================================================
+# =========================================================
+# EMPLOYEE SUMMARY TAB
+# =========================================================
     employee_summary = (
         df.groupby(["Employee Name", "Employee Business Unit", "Business Unit"])["Paid Duration"]
         .sum()
         .reset_index()
     )
-
+    
     employee_pivot = employee_summary.pivot_table(
         index=["Employee Name", "Employee Business Unit"],
         columns="Business Unit",
         values="Paid Duration",
         fill_value=0
     ).reset_index()
-
+    
     expected_bus = [
-    "Auto Glass",
-    "Retail",
-    "SpecOps Builder Division",
-    "SpecOps Commercial Division",
-    "SpecOps Multifamily Division"
+        "Auto Glass",
+        "Retail",
+        "SpecOps Builder Division",
+        "SpecOps Commercial Division",
+        "SpecOps Multifamily Division"
     ]
+    
     for col in expected_bus:
         if col not in employee_pivot.columns:
             employee_pivot[col] = 0
-
+    
     employee_pivot["Grand Total"] = employee_pivot[expected_bus].sum(axis=1)
-
+    
     employee_pivot = employee_pivot[
         ["Employee Name", "Employee Business Unit", "Grand Total"] + expected_bus
     ].copy()
-
+    
     for col in ["Grand Total"] + expected_bus:
         employee_pivot[col] = employee_pivot[col].round(2)
-
+    
     employee_pivot = employee_pivot.sort_values(
         by=["Employee Name", "Employee Business Unit"]
     ).reset_index(drop=True)
-
+    
     grand_total_row = {
         "Employee Name": "Grand Total",
         "Employee Business Unit": "",
         "Grand Total": round(employee_pivot["Grand Total"].sum(), 2),
         "Auto Glass": round(employee_pivot["Auto Glass"].sum(), 2),
         "Retail": round(employee_pivot["Retail"].sum(), 2),
-        "Builder": round(employee_pivot["Builder"].sum(), 2),
-        "Commercial": round(employee_pivot["Commercial"].sum(), 2),
-        "Multifamily": round(employee_pivot["Multifamily"].sum(), 2),
+        "SpecOps Builder Division": round(employee_pivot["SpecOps Builder Division"].sum(), 2),
+        "SpecOps Commercial Division": round(employee_pivot["SpecOps Commercial Division"].sum(), 2),
+        "SpecOps Multifamily Division": round(employee_pivot["SpecOps Multifamily Division"].sum(), 2),
     }
-
+    
     employee_pivot = pd.concat(
         [employee_pivot, pd.DataFrame([grand_total_row])],
         ignore_index=True
