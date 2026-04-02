@@ -255,7 +255,13 @@ def process_file(input_bytes):
         fill_value=0
     ).reset_index()
 
-    expected_bus = ["Auto Glass", "Retail", "Builder", "Commercial", "Multifamily"]
+    expected_bus = [
+    "Auto Glass",
+    "Retail",
+    "SpecOps Builder Division",
+    "SpecOps Commercial Division",
+    "SpecOps Multifamily Division"
+    ]
     for col in expected_bus:
         if col not in employee_pivot.columns:
             employee_pivot[col] = 0
